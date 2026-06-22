@@ -2,6 +2,7 @@ import multiprocessing
 import sys
 import io
 import logging
+from langchain_community.utilities import DuckDuckGoSearchAPIWrapper
 from langchain_community.tools import DuckDuckGoSearchRun
 
 logger = logging.getLogger("SupervisorAgent.Tools")
@@ -11,7 +12,8 @@ def web_search(query: str) -> str:
     Performs a web search using DuckDuckGo search.
     """
     try:
-        search = DuckDuckGoSearchRun()
+        wrapper = DuckDuckGoSearchAPIWrapper(region="us-en")
+        search = DuckDuckGoSearchRun(api_wrapper=wrapper)
         return search.run(query)
     except Exception as e:
         logger.error(f"Web search tool failed: {e}")
