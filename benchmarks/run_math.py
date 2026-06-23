@@ -16,7 +16,6 @@ def parse_args():
     parser.add_argument("--dataset", type=str, choices=["gsm-hard", "aime-2024"], default="gsm-hard", help="Which math dataset to run")
     parser.add_argument("--num_tasks", type=int, default=5, help="Number of tasks to evaluate")
     parser.add_argument("--supervised", action="store_true", help="Enable SupervisorAgent wrapper")
-    parser.add_argument("--output", type=str, default=None, help="Output CSV path")
     return parser.parse_args()
 
 def extract_numerical_answer(text: str) -> str:
@@ -49,7 +48,16 @@ def main():
     args = parse_args()
     
     dataset_name = "reasoning-machines/gsm-hard" if args.dataset == "gsm-hard" else "HuggingFaceH4/aime_2024"
-    output_path = args.output or f"outputs/results_{args.dataset}.csv"
+    import datetime
+    date_str = datetime.datetime.now().strftime("%Y%m%d")
+    outputs_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "outputs")
+    os.makedirs(outputs_dir, exist_ok=True)
+    trial = 1
+    while True:
+        output_path = os.path.join(outputs_dir, f"results_{args.dataset}_{date_str}_{trial}.csv")
+        if not os.path.exists(output_path):
+            break
+        trial += 1
     
     data = load_and_cache_dataset(dataset_name, "train")
     

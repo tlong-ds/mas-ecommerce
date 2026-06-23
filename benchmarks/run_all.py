@@ -27,25 +27,31 @@ def main():
     print("=" * 60)
     
     benchmarks = [
-        ("GAIA", os.path.join(script_dir, "run_gaia.py"), "results_gaia.csv"),
-        ("GSM-Hard", os.path.join(script_dir, "run_math.py"), "results_gsm-hard.csv", ["--dataset", "gsm-hard"]),
-        ("AIME-2024", os.path.join(script_dir, "run_math.py"), "results_aime-2024.csv", ["--dataset", "aime-2024"]),
-        ("HumanEval", os.path.join(script_dir, "run_code.py"), "results_humaneval.csv", ["--dataset", "humaneval"]),
-        ("MBPP", os.path.join(script_dir, "run_code.py"), "results_mbpp.csv", ["--dataset", "mbpp"]),
-        ("DROP", os.path.join(script_dir, "run_drop.py"), "results_drop.csv")
+        ("GAIA", os.path.join(script_dir, "run_gaia.py"), "gaia"),
+        ("GSM-Hard", os.path.join(script_dir, "run_math.py"), "gsm-hard", ["--dataset", "gsm-hard"]),
+        ("AIME-2024", os.path.join(script_dir, "run_math.py"), "aime-2024", ["--dataset", "aime-2024"]),
+        ("HumanEval", os.path.join(script_dir, "run_code.py"), "humaneval", ["--dataset", "humaneval"]),
+        ("MBPP", os.path.join(script_dir, "run_code.py"), "mbpp", ["--dataset", "mbpp"]),
+        ("DROP", os.path.join(script_dir, "run_drop.py"), "drop")
     ]
     
     summary_results = []
+    import datetime
+    date_str = datetime.datetime.now().strftime("%Y%m%d")
     
-    for name, script_path, csv_basename, *extra_args_list in benchmarks:
-        csv_name = os.path.join(outputs_dir, csv_basename)
+    for name, script_path, dataset_name, *extra_args_list in benchmarks:
+        trial = 1
+        while True:
+            csv_name = os.path.join(outputs_dir, f"results_{dataset_name}_{date_str}_{trial}.csv")
+            if not os.path.exists(csv_name):
+                break
+            trial += 1
         print(f"\n>>> Running Benchmark: {name}...")
         
         cmd = [
             python_bin,
             script_path,
-            "--num_tasks", str(args.num_tasks),
-            "--output", csv_name
+            "--num_tasks", str(args.num_tasks)
         ]
         if args.supervised:
             cmd.append("--supervised")
@@ -104,7 +110,7 @@ def main():
     print(summary_df.to_string(index=False))
     print("=" * 60)
     
-    summary_path = os.path.join(outputs_dir, "reproduction_summary.csv")
+    summary_path = os.path.join(outputs_dir, f"reproduction_summary_{date_str}.csv")
     summary_df.to_csv(summary_path, index=False)
     print(f"Summary results saved to {summary_path}")
 

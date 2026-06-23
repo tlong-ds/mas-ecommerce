@@ -15,7 +15,6 @@ def parse_args():
     parser.add_argument("--num_tasks", type=int, default=5, help="Number of tasks to evaluate")
     parser.add_argument("--level", type=int, choices=[1, 2, 3], default=None, help="Filter by GAIA task level")
     parser.add_argument("--supervised", action="store_true", help="Enable SupervisorAgent wrapper")
-    parser.add_argument("--output", type=str, default="outputs/results_gaia.csv", help="CSV path to save results")
     return parser.parse_args()
 
 def evaluate_answer(pred: str, target: str) -> bool:
@@ -31,6 +30,17 @@ def evaluate_answer(pred: str, target: str) -> bool:
 def main():
     args = parse_args()
     
+    import datetime
+    date_str = datetime.datetime.now().strftime("%Y%m%d")
+    outputs_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "outputs")
+    os.makedirs(outputs_dir, exist_ok=True)
+    trial = 1
+    while True:
+        output_path = os.path.join(outputs_dir, f"results_gaia_{date_str}_{trial}.csv")
+        if not os.path.exists(output_path):
+            break
+        trial += 1
+        
     dataset = load_and_cache_dataset("gaia-benchmark/GAIA", "validation", "2023_all")
     
     tasks = []
@@ -144,11 +154,11 @@ def main():
         
     df = pd.DataFrame(results)
     # Ensure the output directory exists
-    output_dir = os.path.dirname(os.path.abspath(args.output))
-    if output_dir:
-        os.makedirs(output_dir, exist_ok=True)
-    df.to_csv(args.output, index=False)
-    print(f"\nGAIA evaluation completed. Results saved to {args.output}")
+    output_dir_path = os.path.dirname(os.path.abspath(output_path))
+    if output_dir_path:
+        os.makedirs(output_dir_path, exist_ok=True)
+    df.to_csv(output_path, index=False)
+    print(f"\nGAIA evaluation completed. Results saved to {output_path}")
     print(f"Accuracy: {df['success'].mean() * 100:.2f}%")
     print(f"Mean Latency: {df['latency'].mean():.2f}s")
 

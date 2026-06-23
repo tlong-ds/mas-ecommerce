@@ -17,7 +17,6 @@ def parse_args():
     parser.add_argument("--dataset", type=str, choices=["humaneval", "mbpp"], default="humaneval", help="Which coding dataset to run")
     parser.add_argument("--num_tasks", type=int, default=5, help="Number of tasks to evaluate")
     parser.add_argument("--supervised", action="store_true", help="Enable SupervisorAgent wrapper")
-    parser.add_argument("--output", type=str, default=None, help="Output CSV path")
     return parser.parse_args()
 
 def extract_code_block(text: str) -> str:
@@ -78,8 +77,18 @@ def test_code_correctness(code_str: str, test_suite: str, timeout: float = 3.0) 
 def main():
     args = parse_args()
     
+    import datetime
+    date_str = datetime.datetime.now().strftime("%Y%m%d")
+    outputs_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "outputs")
+    os.makedirs(outputs_dir, exist_ok=True)
+    trial = 1
+    while True:
+        output_path = os.path.join(outputs_dir, f"results_{args.dataset}_{date_str}_{trial}.csv")
+        if not os.path.exists(output_path):
+            break
+        trial += 1
+    
     dataset_name = "openai/openai_humaneval" if args.dataset == "humaneval" else "google-research-datasets/mbpp"
-    output_path = args.output or f"outputs/results_{args.dataset}.csv"
     
     data = load_and_cache_dataset(dataset_name, "test")
     
